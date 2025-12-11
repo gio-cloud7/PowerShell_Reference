@@ -3,3 +3,10 @@ Param (
     [PSCustomObject]$InputObject
 )
 # ... process $InputObject ...
+
+
+Param (
+    [Parameter(Mandatory=$true, ValueFromPipelineByPropertyName=$true)]
+    [String]$HostName
+)
+# ... process $HostName, which could come from the 'HostName' property of an incoming object ...
