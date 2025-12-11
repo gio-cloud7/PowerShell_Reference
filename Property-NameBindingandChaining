@@ -1,0 +1,43 @@
+Function Rename-ObjectProperty {
+    [CmdletBinding(SupportsShouldProcess=$true)]
+    Param (
+        # Binds the entire object using ValueFromPipeline
+        [Parameter(ValueFromPipeline=$true)]
+        [psobject]$InputObject,
+
+        # Binds the property value by name if the incoming object has a 'Label' property
+        [Parameter(ValueFromPipelineByPropertyName=$true)]
+        [String]$Label,
+
+        [String]$NewName = 'ID'
+    )
+
+    Process {
+        if ($PSCmdlet.ShouldProcess($InputObject, "Renaming property '$Label' to '$NewName'")) {
+            # 1. Selects all properties *except* the old 'Label' property
+            $newObject = $InputObject | Select-Object -ExcludeProperty $Label
+
+            # 2. Adds the new property with the original value
+            $newObject | Add-Member -MemberType NoteProperty -Name $NewName -Value $Label -PassThru
+        }
+    }
+}
+
+# --- Demonstration ---
+
+# Create dummy objects where property names vary but a target property exists
+$DataStream = @(
+    [PSCustomObject]@{HostName='ServerA'; IP='10.1.1.1'; Label='Srv-001'},
+    [PSCustomObject]@{NodeName='ClientX'; MAC='00:00:00:00:00:00'; Label='Cli-999'}
+)
+
+# Pipe the stream to the function
+$DataStream | Rename-ObjectProperty -NewName 'ResourceTag'
+
+# Output (showing the combined transformation and projection):
+# HostName IP       ResourceTag
+# -------- --       -----------
+# ServerA  10.1.1.1 Srv-001
+# NodeName MAC      ResourceTag
+# -------- ---      -----------
+# ClientX  ...      Cli-999
