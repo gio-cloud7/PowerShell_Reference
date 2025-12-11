@@ -1,0 +1,39 @@
+Function Get-LogSummary {
+    [CmdletBinding()]
+    Param (
+        # Accepts the whole log object from the pipeline
+        [Parameter(ValueFromPipeline=$true)]
+        [psobject]$LogEntry
+    )
+
+    Begin {
+        # Initialize a variable to hold the running count (State)
+        $TotalCount = 0
+        $ErrorCount = 0
+    }
+
+    Process {
+        # 1. Individual Object Transformation
+        $TotalCount++ # Update state for every object
+
+        if ($LogEntry.Level -eq 'Error') {
+            $ErrorCount++
+            # Output a transformed object for errors only (side effect)
+            [PSCustomObject]@{
+                Timestamp = $LogEntry.Time
+                Message   = $LogEntry.Message
+                Critical  = $true
+            }
+        }
+    }
+
+    End {
+        # 2. Final Aggregation and Reporting (Cleanup)
+        $SuccessCount = $TotalCount - $ErrorCount
+        Write-Host "--- SUMMARY REPORT ---"
+        Write-Host "Total Entries: $($TotalCount)"
+        Write-Host "Successes:     $($SuccessCount)"
+        Write-Host "Errors:        $($ErrorCount)"
+        Write-Host "----------------------"
+    }
+}
