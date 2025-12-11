@@ -1,0 +1,5 @@
+Param (
+    [Parameter(Mandatory=$true, ValueFromPipeline=$true)]
+    [PSCustomObject]$InputObject
+)
+# ... process $InputObject ...
